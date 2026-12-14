@@ -28,5 +28,12 @@
     "caries_recall": 84.0,
     "caries_f1_score": 87.5,
     "roc_auc": 96.46
+  },
+  "ood_validator": {
+    "method": "Deep kNN Cosine Similarity (MobileNetV2 ImageNet Embeddings)",
+    "reference_images": 478,
+    "top_k": 5,
+    "threshold": 0.58,
+    "median_dental_similarity": 0.7635
   }
 }

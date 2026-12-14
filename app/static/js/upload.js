@@ -16,6 +16,7 @@
   const clearFileBtn = document.getElementById("clearFileBtn");
   const submitBtn = document.getElementById("submitPredictBtn");
   const errorBox = document.getElementById("uploadErrorBox");
+  const errorTitle = document.getElementById("uploadErrorTitle");
   const errorText = document.getElementById("uploadErrorText");
 
   const ALLOWED_TYPES = ["image/jpeg", "image/png"];
@@ -24,10 +25,12 @@
 
   let selectedFile = null;
 
-  function showError(msg) {
+  function showError(msg, title = "Proses Tidak Dapat Dilanjutkan") {
     if (!errorBox || !errorText) return;
+    if (errorTitle) errorTitle.textContent = title;
     errorText.textContent = msg;
     errorBox.style.display = "flex";
+    errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function hideError() {
@@ -141,7 +144,11 @@
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        showError(data.error || "Gagal menjalankan identifikasi kondisi gigi.");
+        const title =
+          data.code === "NOT_DENTAL_IMAGE"
+            ? "Gambar Tidak Terdeteksi sebagai Foto Gigi"
+            : "Proses Tidak Dapat Dilanjutkan";
+        showError(data.error || "Gagal menjalankan identifikasi kondisi gigi.", title);
         window.showToast(data.error || "Identifikasi gagal.", "error");
         return;
       }

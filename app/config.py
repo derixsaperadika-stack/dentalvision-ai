@@ -30,6 +30,7 @@ class Config:
     )
     FALLBACK_H5_MODEL_PATH = MODELS_DIR / "mobilenetv2_dental_caries.h5"
     MODEL_METADATA_PATH = MODELS_DIR / "model_metadata.json"
+    OOD_INDEX_PATH = MODELS_DIR / "dental_ood_embeddings.npz"
 
     # Parameter gambar & preprocessing (harus konsisten dengan proses training)
     IMG_SIZE = (224, 224)

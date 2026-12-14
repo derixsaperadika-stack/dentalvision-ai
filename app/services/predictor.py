@@ -29,24 +29,39 @@ class ModelNotReadyError(RuntimeError):
     """Error yang dilempar jika model MobileNetV2 terlatih belum tersedia atau belum siap."""
 
 
+class NotDentalImageError(ValueError):
+    """Error yang dilempar jika gambar yang diunggah terdeteksi bukan citra gigi (OOD)."""
+
+    def __init__(self, message: str, similarity_score: float, threshold: float) -> None:
+        super().__init__(message)
+        self.similarity_score = similarity_score
+        self.threshold = threshold
+
+
 class DentalMobileNetPredictor:
     def __init__(
         self,
         model_path: Path,
         fallback_h5_path: Path,
         metadata_path: Path,
+        ood_index_path: Optional[Path] = None,
         default_img_size: Tuple[int, int] = (224, 224),
         default_use_clahe: bool = True,
     ) -> None:
         self.model_path = Path(model_path)
         self.fallback_h5_path = Path(fallback_h5_path)
         self.metadata_path = Path(metadata_path)
+        self.ood_index_path = Path(ood_index_path) if ood_index_path else (self.model_path.parent / "dental_ood_embeddings.npz")
         self.img_size = default_img_size
         self.use_clahe = default_use_clahe
 
         self._keras = None
         self._backend_name: Optional[str] = None
         self._model = None
+        self._ood_extractor = None
+        self._ood_embeddings: Optional[np.ndarray] = None
+        self._ood_threshold: float = 0.58
+        self._ood_top_k: int = 5
         self.active_model_file: Optional[Path] = None
         self.metadata: Dict[str, Any] = {}
         self.class_names: List[str] = ["Gigi Karies", "Gigi Sehat"]
@@ -192,6 +207,7 @@ class DentalMobileNetPredictor:
                 resolved,
                 self._backend_name,
             )
+            self._load_ood_validator()
             return True
         except Exception as exc:
             self._model = None
@@ -200,12 +216,73 @@ class DentalMobileNetPredictor:
             logger.exception("Gagal memuat model MobileNetV2")
             return False
 
+    def _load_ood_validator(self) -> None:
+        """Memuat indeks Deep-kNN MobileNetV2 untuk menolak gambar non-gigi (OOD)."""
+        self._ood_embeddings = None
+        if not self.ood_index_path.exists() or self._keras is None:
+            return
+        try:
+            npz = np.load(str(self.ood_index_path))
+            self._ood_embeddings = npz["embeddings"].astype(np.float32)
+            self._ood_threshold = float(npz["threshold"][0])
+            self._ood_top_k = int(npz["top_k"][0])
+            if self._ood_extractor is None:
+                self._ood_extractor = self._keras.applications.MobileNetV2(
+                    input_shape=(224, 224, 3),
+                    include_top=False,
+                    pooling="avg",
+                    weights="imagenet",
+                )
+            logger.info(
+                "Validator citra gigi (Deep-kNN OOD) aktif: %d referensi, threshold=%.4f",
+                len(self._ood_embeddings),
+                self._ood_threshold,
+            )
+        except Exception as exc:
+            self._ood_embeddings = None
+            logger.warning("Validator OOD citra gigi tidak aktif: %s", exc)
+
+    def _validate_is_dental_image(self, original_bgr: np.ndarray) -> Optional[float]:
+        """
+        Memvalidasi apakah gambar benar-benar citra gigi menggunakan Deep-kNN Cosine Similarity
+        pada fitur MobileNetV2 ImageNet (Sun et al., ICML 2022).
+        """
+        if self._ood_embeddings is None or self._ood_extractor is None:
+            return None
+
+        import cv2  # lokal import agar aman
+
+        rgb = cv2.cvtColor(original_bgr, cv2.COLOR_BGR2RGB)
+        interp = cv2.INTER_AREA if min(rgb.shape[:2]) >= 224 else cv2.INTER_CUBIC
+        resized = cv2.resize(rgb, (224, 224), interpolation=interp)
+        x = np.expand_dims((resized.astype(np.float32) / 127.5) - 1.0, axis=0)
+
+        emb = np.asarray(self._ood_extractor.predict(x, verbose=0)[0], dtype=np.float32)
+        emb = emb / max(float(np.linalg.norm(emb)), 1e-12)
+
+        sims = self._ood_embeddings @ emb
+        k = min(self._ood_top_k, len(sims))
+        score = float(np.mean(np.sort(sims)[-k:]))
+
+        if score < self._ood_threshold:
+            pct = round(score * 100.0, 1)
+            min_pct = round(self._ood_threshold * 100.0, 1)
+            raise NotDentalImageError(
+                f"Gambar yang diunggah tidak terdeteksi sebagai citra gigi "
+                f"(skor kemiripan visual gigi: {pct}%, batas minimal: {min_pct}%). "
+                "Harap unggah foto gigi atau rongga mulut yang jelas (JPG, JPEG, atau PNG).",
+                similarity_score=score,
+                threshold=self._ood_threshold,
+            )
+        return score
+
     def get_status(self) -> Dict[str, Any]:
         return {
             "is_ready": self.is_ready,
             "tensorflow_available": self.tensorflow_available,
             "tensorflow_version": self.tensorflow_version,
             "backend": self._backend_name,
+            "ood_validator_active": self._ood_embeddings is not None,
             "model_architecture": self.metadata.get("architecture", "MobileNetV2 (Transfer Learning)"),
             "model_file": self.active_model_file.name if self.active_model_file else None,
             "expected_path": str(self.model_path),
@@ -336,6 +413,11 @@ class DentalMobileNetPredictor:
             target_size=self.img_size,
             use_clahe=self.use_clahe,
         )
+
+        # Validasi AI (Deep-kNN OOD): tolak gambar non-gigi (sampah, benda, hewan, dokumen, dsb.)
+        dental_similarity = self._validate_is_dental_image(original_bgr)
+        if dental_similarity is not None:
+            quality_metrics["dental_similarity_pct"] = round(dental_similarity * 100.0, 2)
 
         # Test-Time Augmentation (TTA): rata-rata inferensi nyata citra asli & flip horizontal
         # untuk meningkatkan stabilitas prediksi & kalibrasi confidence score MobileNetV2.

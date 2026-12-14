@@ -12,7 +12,7 @@ from typing import Optional
 from flask import Blueprint, current_app, jsonify, request, url_for
 from werkzeug.utils import secure_filename
 
-from app.services.predictor import ModelNotReadyError
+from app.services.predictor import ModelNotReadyError, NotDentalImageError
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -120,6 +120,21 @@ def predict_dental_image():
     except ModelNotReadyError as exc:
         saved_abs_path.unlink(missing_ok=True)
         return jsonify({"success": False, "code": "MODEL_NOT_READY", "error": str(exc)}), 503
+    except NotDentalImageError as exc:
+        saved_abs_path.unlink(missing_ok=True)
+        gradcam_abs_path.unlink(missing_ok=True)
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "code": "NOT_DENTAL_IMAGE",
+                    "error": str(exc),
+                    "dental_similarity_pct": round(exc.similarity_score * 100.0, 2),
+                    "threshold_pct": round(exc.threshold * 100.0, 2),
+                }
+            ),
+            422,
+        )
     except ValueError as exc:
         saved_abs_path.unlink(missing_ok=True)
         return jsonify({"success": False, "error": str(exc)}), 400

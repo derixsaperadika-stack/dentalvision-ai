@@ -39,6 +39,7 @@ def create_app(config_class=Config) -> Flask:
         model_path=app.config["MODEL_PATH"],
         fallback_h5_path=app.config["FALLBACK_H5_MODEL_PATH"],
         metadata_path=app.config["MODEL_METADATA_PATH"],
+        ood_index_path=app.config["OOD_INDEX_PATH"],
         default_img_size=app.config["IMG_SIZE"],
         default_use_clahe=app.config["USE_CLAHE"],
     )
