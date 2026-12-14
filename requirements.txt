@@ -1,0 +1,13 @@
+# Web Framework (Backend)
+Flask>=3.0.0
+Werkzeug>=3.0.0
+
+# Artificial Intelligence & Computer Vision
+tensorflow>=2.16.1
+opencv-python>=4.9.0.80
+numpy>=1.26.4
+Pillow>=10.3.0
+
+# Pelatihan & Evaluasi Model Lokal
+scikit-learn>=1.4.2
+matplotlib>=3.8.4

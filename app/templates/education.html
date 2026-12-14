@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Edukasi Kesehatan Gigi — DentalVision AI{% endblock %}
+{% block page_heading %}Informasi Edukasi Kesehatan &amp; Jenis Gigi{% endblock %}
+{% block page_subheading %}Mengenal anatomi jenis gigi, ciri gigi sehat vs karies, tahapan karies, dan pencegahannya{% endblock %}
+
+{% block content %}
+  <!-- Bagian 1: Jenis-Jenis Gigi Manusia -->
+  <section style="margin-bottom: 24px;">
+    <div style="margin-bottom:14px;">
+      <h3 class="card-title" style="font-size:1.18rem;">Mengenal 4 Jenis Gigi Manusia</h3>
+      <p class="card-subtitle">Setiap jenis gigi memiliki bentuk mahkota, permukaan, dan fungsi pengunyahan yang berbeda.</p>
+    </div>
+
+    <div class="edu-cards-grid">
+      <article class="tooth-type-card">
+        <span class="tooth-latin">Incisor • 8 Gigi</span>
+        <h3>Gigi Seri</h3>
+        <p>Terletak di bagian paling depan rahang atas dan bawah. Permukaannya pipih dan tajam untuk memotong makanan.</p>
+      </article>
+
+      <article class="tooth-type-card" style="border-top-color: var(--blue-500);">
+        <span class="tooth-latin">Canine • 4 Gigi</span>
+        <h3>Gigi Taring</h3>
+        <p>Berada di sudut lengkung gigi dengan ujung runcing dan akar terpanjang. Berfungsi merobek makanan berserat.</p>
+      </article>
+
+      <article class="tooth-type-card">
+        <span class="tooth-latin">Premolar • 8 Gigi</span>
+        <h3>Gigi Geraham Kecil</h3>
+        <p>Memiliki dua tonjolan (cusp) pada permukaan kunyah untuk membantu menghancurkan dan menggiling makanan.</p>
+      </article>
+
+      <article class="tooth-type-card" style="border-top-color: var(--blue-500);">
+        <span class="tooth-latin">Molar • 12 Gigi</span>
+        <h3>Gigi Geraham Besar</h3>
+        <p>Berukuran paling lebar dengan lekukan (fissure) dalam di permukaan oklusal — area yang paling rentan terhadap karies.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Bagian 2: Perbandingan Gigi Sehat vs Gigi Karies -->
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <section class="card" style="border-left: 5px solid var(--turquoise-500);">
+      <div class="card-header">
+        <h3 class="card-title">Ciri-Ciri Gigi Sehat</h3>
+        <span class="badge badge-healthy">Kategori 1</span>
+      </div>
+      <ul class="checklist">
+        <li><span class="checklist-dot">&#10003;</span><span>Warna lapisan enamel putih kekuningan alami yang merata tanpa bercak kapur atau hitam.</span></li>
+        <li><span class="checklist-dot">&#10003;</span><span>Permukaan mahkota utuh, halus, dan tidak terdapat lubang (kavitas) atau retakan.</span></li>
+        <li><span class="checklist-dot">&#10003;</span><span>Gusi di sekitar leher gigi berwarna merah muda pucat, kencang, dan tidak mudah berdarah.</span></li>
+        <li><span class="checklist-dot">&#10003;</span><span>Tidak menimbulkan nyeri tajam saat mengonsumsi makanan manis, dingin, atau panas.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" style="border-left: 5px solid #dc2626;">
+      <div class="card-header">
+        <h3 class="card-title">Ciri-Ciri Gigi Karies (Berlubang)</h3>
+        <span class="badge badge-caries">Kategori 2</span>
+      </div>
+      <ul class="checklist">
+        <li><span class="checklist-dot" style="background:#fee2e2;color:#b91c1c;">!</span><span>Muncul bercak putih kapur (<em>white spot lesion</em>) pada tahap awal demineralisasi enamel.</span></li>
+        <li><span class="checklist-dot" style="background:#fee2e2;color:#b91c1c;">!</span><span>Perubahan warna menjadi cokelat gelap atau kehitaman pada lekukan (pit &amp; fissure) gigi.</span></li>
+        <li><span class="checklist-dot" style="background:#fee2e2;color:#b91c1c;">!</span><span>Terbentuk lubang nyata (kavitas) pada struktur enamel yang dapat meluas hingga dentin.</span></li>
+        <li><span class="checklist-dot" style="background:#fee2e2;color:#b91c1c;">!</span><span>Dapat disertai rasa ngilu, nyeri saat mengunyah, atau makanan sering terselip di lubang gigi.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- Bagian 3: Tahapan Perkembangan Karies Gigi -->
+  <section class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Tahapan Perkembangan Karies Gigi</h3>
+        <p class="card-subtitle">Karies terbentuk ketika bakteri plak mengubah gula menjadi asam yang mengikis mineral gigi</p>
+      </div>
+    </div>
+
+    <div class="stage-list">
+      <div class="stage-item">
+        <h4>Tahap 1 — Demineralisasi Enamel (White Spot)</h4>
+        <p>Asam mulai melarutkan mineral kalsium dan fosfat pada permukaan enamel. Tahap ini masih dapat dicegah perkembangannya dengan remineralisasi fluoride dan kebersihan mulut yang baik.</p>
+      </div>
+      <div class="stage-item">
+        <h4>Tahap 2 — Kerusakan Enamel (Karies Superfisial)</h4>
+        <p>Lapisan pelindung enamel mulai pecah membentuk lubang kecil berwarna cokelat/gelap. Pada tahap ini dokter gigi biasanya dapat melakukan penambalan sederhana.</p>
+      </div>
+      <div class="stage-item">
+        <h4>Tahap 3 — Karies Dentin (Karies Media)</h4>
+        <p>Lubang menembus lapisan dentin yang lebih lunak di bawah enamel sehingga kerusakan meluas lebih cepat dan gigi mulai terasa ngilu saat terkena dingin atau manis.</p>
+      </div>
+      <div class="stage-item">
+        <h4>Tahap 4 — Karies Pulpa (Karies Profunda)</h4>
+        <p>Infeksi mencapai ruang pulpa yang berisi saraf dan pembuluh darah. Menimbulkan sakit gigi hebat dan memerlukan perawatan saluran akar atau tindakan medis lanjutan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bagian 4: Pencegahan & Teknologi AI -->
+  <div class="grid-2">
+    <section class="card">
+      <h3 class="card-title" style="margin-bottom:14px;">Langkah Pencegahan Karies Gigi</h3>
+      <ul class="checklist">
+        <li><span class="checklist-dot">1</span><span>Sikat gigi minimal 2 menit, dua kali sehari (pagi sesudah sarapan dan malam sebelum tidur) dengan pasta gigi berfluoride.</span></li>
+        <li><span class="checklist-dot">2</span><span>Bersihkan sela-sela gigi menggunakan <em>dental floss</em> sekali sehari untuk menghilangkan plak interproksimal.</span></li>
+        <li><span class="checklist-dot">3</span><span>Batasi camilan tinggi gula, minuman bersoda, dan kebiasaan ngemil larut malam tanpa menyikat gigi.</span></li>
+        <li><span class="checklist-dot">4</span><span>Kunjungi dokter gigi setiap 6 bulan sekali untuk pembersihan karang gigi (<em>scaling</em>) dan deteksi dini.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" style="background:linear-gradient(180deg,#ffffff 0%,#f0fdfa 100%);">
+      <h3 class="card-title" style="margin-bottom:10px;">Peran Computer Vision &amp; MobileNetV2</h3>
+      <p style="font-size:0.87rem;color:var(--text-secondary);margin:0 0 12px;">
+        <strong>MobileNetV2</strong> adalah arsitektur Convolutional Neural Network (CNN) modern yang menggunakan
+        <em>Inverted Residual Blocks</em> dan <em>Depthwise Separable Convolutions</em>. Arsitektur ini ringan,
+        cepat dijalankan pada komputer lokal, namun tetap akurat dalam mengenali pola visual seperti perubahan warna
+        dan tekstur karies pada foto gigi.
+      </p>
+      <p style="font-size:0.87rem;color:var(--text-secondary);margin:0;">
+        Dikombinasikan dengan <strong>OpenCV (CLAHE &amp; Normalisasi)</strong>, sistem mampu meningkatkan
+        keterbacaan detail permukaan enamel sebelum gambar dimasukkan ke jaringan saraf tiruan.
+      </p>
+    </section>
+  </div>
+{% endblock %}

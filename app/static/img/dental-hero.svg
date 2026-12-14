@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" fill="none">
+  <defs>
+    <linearGradient id="bgGlow" x1="0" y1="0" x2="420" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <linearGradient id="toothGrad" x1="160" y1="60" x2="260" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6F7FA"/>
+    </linearGradient>
+    <linearGradient id="scanLine" x1="90" y1="155" x2="330" y2="155" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#14B8A6" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scanBeam" x1="210" y1="120" x2="210" y2="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0D9488" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <!-- Soft backdrop card -->
+  <rect x="20" y="16" width="380" height="288" rx="28" fill="url(#bgGlow)"/>
+  <circle cx="348" cy="68" r="34" fill="#BAE6FD" opacity="0.55"/>
+  <circle cx="72" cy="252" r="26" fill="#99F6E4" opacity="0.55"/>
+
+  <!-- Subtle grid dots -->
+  <g fill="#0EA5E9" opacity="0.22">
+    <circle cx="62" cy="64" r="2.5"/><circle cx="78" cy="64" r="2.5"/><circle cx="94" cy="64" r="2.5"/>
+    <circle cx="62" cy="80" r="2.5"/><circle cx="78" cy="80" r="2.5"/><circle cx="94" cy="80" r="2.5"/>
+    <circle cx="326" cy="240" r="2.5"/><circle cx="342" cy="240" r="2.5"/><circle cx="358" cy="240" r="2.5"/>
+    <circle cx="326" cy="256" r="2.5"/><circle cx="342" cy="256" r="2.5"/><circle cx="358" cy="256" r="2.5"/>
+  </g>
+
+  <!-- Computer Vision Scanner Frame -->
+  <g stroke="#0EA5E9" stroke-width="4" stroke-linecap="round">
+    <path d="M116 86 V64 H140"/>
+    <path d="M304 86 V64 H280"/>
+    <path d="M116 234 V256 H140"/>
+    <path d="M304 234 V256 H280"/>
+  </g>
+
+  <!-- Central Tooth Illustration -->
+  <g filter="url(#softShadow)">
+    <path d="M164 82 C142 82 126 102 128 128 C130 154 140 168 144 196 C147 218 153 242 167 242 C180 242 184 218 192 204 C197 195 204 192 210 192 C216 192 223 195 228 204 C236 218 240 242 253 242 C267 242 273 218 276 196 C280 168 290 154 292 128 C294 102 278 82 256 82 C238 82 226 94 210 94 C194 94 182 82 164 82 Z"
+          fill="url(#toothGrad)" stroke="#0D9488" stroke-width="3.2" stroke-linejoin="round"/>
+    <!-- Glossy enamel highlight -->
+    <path d="M153 108 C146 116 144 129 147 142" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="151" cy="154" r="3" fill="#FFFFFF" opacity="0.9"/>
+  </g>
+
+  <!-- Active CV Scan Beam -->
+  <rect x="116" y="154" width="188" height="40" fill="url(#scanBeam)"/>
+  <line x1="100" y1="154" x2="320" y2="154" stroke="url(#scanLine)" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- AI Neural Node Badges -->
+  <g>
+    <rect x="40" y="114" width="84" height="34" rx="10" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+    <circle cx="55" cy="131" r="5" fill="#14B8A6"/>
+    <text x="66" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">OpenCV</text>
+
+    <rect x="292" y="176" width="96" height="36" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+    <circle cx="307" cy="194" r="5" fill="#0EA5E9"/>
+    <text x="318" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">MobileNetV2</text>
+  </g>
+
+  <!-- Sparkle icons -->
+  <path d="M294 96 L297 104 L305 107 L297 110 L294 118 L291 110 L283 107 L291 104 Z" fill="#14B8A6"/>
+  <path d="M126 196 L128 201 L133 203 L128 205 L126 210 L124 205 L119 203 L124 201 Z" fill="#0EA5E9"/>
+</svg>

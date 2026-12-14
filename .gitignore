@@ -1,0 +1,24 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database & uploads lokal
+instance/*.db
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Dataset gambar besar (unduh otomatis lewat training/download_dataset.py)
+dataset/gigi_sehat/*
+!dataset/gigi_sehat/.gitkeep
+dataset/gigi_karies/*
+!dataset/gigi_karies/.gitkeep
+
+# IDE / OS
+.DS_Store
+Thumbs.db

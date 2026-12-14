@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Identifikasi — DentalVision AI{% endblock %}
+{% block page_heading %}Riwayat Hasil Identifikasi{% endblock %}
+{% block page_subheading %}Daftar hasil klasifikasi kondisi gigi yang tersimpan pada database lokal SQLite{% endblock %}
+
+{% block content %}
+  <!-- Ringkasan Cepat -->
+  <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Riwayat</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon turquoise">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.total_healthy }}</div>
+        <div class="stat-label">Gigi Sehat</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon coral">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-value">{{ stats.total_caries }}</div>
+        <div class="stat-label">Gigi Karies</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="filter-toolbar">
+      <div class="filter-group">
+        <a href="{{ url_for('web.history_page', q=search_query) }}" class="filter-pill {% if category_filter == 'semua' %}active{% endif %}">Semua</a>
+        <a href="{{ url_for('web.history_page', kategori='sehat', q=search_query) }}" class="filter-pill {% if category_filter == 'sehat' %}active{% endif %}">Gigi Sehat</a>
+        <a href="{{ url_for('web.history_page', kategori='karies', q=search_query) }}" class="filter-pill {% if category_filter == 'karies' %}active{% endif %}">Gigi Karies</a>
+      </div>
+
+      <div class="filter-group">
+        <form method="GET" action="{{ url_for('web.history_page') }}" style="display:flex;gap:8px;align-items:center;">
+          {% if category_filter != 'semua' %}
+            <input type="hidden" name="kategori" value="{{ category_filter }}" />
+          {% endif %}
+          <input type="search" name="q" value="{{ search_query }}" class="form-control" style="padding:8px 12px;width:220px;" placeholder="Cari nama file / jenis gigi..." />
+          <button type="submit" class="btn btn-secondary btn-sm">Cari</button>
+        </form>
+        {% if records %}
+          <button type="button" class="btn btn-danger-soft btn-sm" id="clearAllHistoryBtn">Hapus Semua</button>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if records %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Gambar</th>
+              <th>Nama File &amp; Jenis Gigi</th>
+              <th>Kategori Prediksi</th>
+              <th>Confidence</th>
+              <th>Waktu</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in records %}
+              <tr id="history-row-{{ rec.id }}">
+                <td><strong>#{{ rec.id }}</strong></td>
+                <td>
+                  <img src="{{ url_for('static', filename=rec.saved_image_path) }}" alt="Foto gigi #{{ rec.id }}" class="thumb-img" />
+                </td>
+                <td>
+                  <div style="font-weight:700;color:var(--text-primary);">{{ rec.original_filename }}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);">{{ rec.tooth_type }}</div>
+                </td>
+                <td>
+                  {% if rec.is_caries %}
+                    <span class="badge badge-caries">{{ rec.predicted_label }}</span>
+                  {% else %}
+                    <span class="badge badge-healthy">{{ rec.predicted_label }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <strong>{{ "%.2f"|format(rec.confidence_score) }}%</strong>
+                  <div style="font-size:0.74rem;color:var(--text-muted);">
+                    Sehat {{ "%.1f"|format(rec.prob_healthy) }}% / Karies {{ "%.1f"|format(rec.prob_caries) }}%
+                  </div>
+                </td>
+                <td style="font-size:0.82rem;color:var(--text-secondary);">{{ rec.created_at }}</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <a href="{{ url_for('web.result_page', record_id=rec.id) }}" class="btn btn-secondary btn-sm">Detail</a>
+                    <button type="button" class="btn btn-danger-soft btn-sm btn-delete-history" data-id="{{ rec.id }}">Hapus</button>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6" style="margin:0 auto;">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <h3>Belum Ada Riwayat Identifikasi</h3>
+        <p>Unggah gambar gigi pada halaman Identifikasi untuk melihat hasil analisis MobileNetV2 di sini.</p>
+        <a href="{{ url_for('web.upload_page') }}" class="btn btn-primary" style="margin-top:10px;">Mulai Identifikasi Gigi</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{
+  "architecture": "MobileNetV2 (Transfer Learning + Fine-Tuning)",
+  "version": "mobilenetv2-20261209-1622",
+  "trained_at": "2026-12-09 16:22:29",
+  "preferred_backend": "torch",
+  "img_size": [
+    224,
+    224
+  ],
+  "use_clahe": true,
+  "use_tta": true,
+  "class_indices": {
+    "gigi_karies": 0,
+    "gigi_sehat": 1
+  },
+  "dataset_info": {
+    "source": "Francesco/cavity-rs0uf (cleaned) + ekacare/IntraOral_Gingivitis_Image_Captioning (healthy intraoral)",
+    "total_images": 478,
+    "train_images": 358,
+    "val_images": 60,
+    "test_images": 60,
+    "caries_count": 200,
+    "healthy_count": 278
+  },
+  "metrics": {
+    "test_accuracy": 90.0,
+    "caries_precision": 91.3,
+    "caries_recall": 84.0,
+    "caries_f1_score": 87.5,
+    "roc_auc": 96.46
+  }
+}
