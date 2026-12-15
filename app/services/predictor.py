@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from app.services.image_processor import create_gradcam_overlay, preprocess_dental_image
+from app.services.mobilenetv2_numpy import MobileNetV2ImageNetExtractorNumPy, MobileNetV2NumPyModel
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,14 @@ class DentalMobileNetPredictor:
             return True
 
         preferred_backend = os.environ.get("KERAS_BACKEND") or self.metadata.get("preferred_backend")
+
+        # Jalur cepat & kebal Windows Smart App Control: runtime NumPy eksak untuk file .keras MobileNetV2
+        if preferred_backend == "numpy":
+            self._backend_name = "numpy"
+            self.tensorflow_available = True
+            self.tensorflow_version = "Keras MobileNetV2 (NumPy Runtime)"
+            return True
+
         if preferred_backend:
             os.environ["KERAS_BACKEND"] = str(preferred_backend)
 
@@ -141,40 +150,14 @@ class DentalMobileNetPredictor:
             self.tensorflow_version = f"Keras {keras.__version__} ({self._backend_name})"
             return True
         except Exception as exc:
-            # Fallback otomatis ke Keras 3 torch backend jika DLL TensorFlow diblokir Windows
             err_msg = str(exc)
-            if os.environ.get("KERAS_BACKEND") != "torch":
-                try:
-                    import sys
-                    for mod_name in list(sys.modules.keys()):
-                        if mod_name == "keras" or mod_name.startswith("keras."):
-                            del sys.modules[mod_name]
-                    os.environ["KERAS_BACKEND"] = "torch"
-                    import keras  # type: ignore
-
-                    self._keras = keras
-                    self._backend_name = keras.backend.backend()
-                    self.tensorflow_available = True
-                    self.tensorflow_version = f"Keras {keras.__version__} ({self._backend_name})"
-                    logger.info("Keras 3 berhasil dimuat dengan backend: %s", self._backend_name)
-                    return True
-                except Exception:
-                    pass
-
-            self.tensorflow_available = False
-            self.tensorflow_version = None
-            if "Application Control" in err_msg or "4551" in err_msg:
-                self.load_error = (
-                    "Windows Smart App Control memblokir DLL native TensorFlow. "
-                    "Set KERAS_BACKEND=torch atau jalankan pada lingkungan yang mengizinkan TensorFlow."
-                )
-            else:
-                self.load_error = (
-                    f"Keras / TensorFlow belum terpasang atau gagal dimuat ({exc}). "
-                    "Jalankan 'python -m pip install -r requirements.txt'."
-                )
-            logger.warning(self.load_error)
-            return False
+            # Fallback otomatis ke NumPy runtime eksak untuk model .keras jika DLL native TF/PyTorch diblokir Windows
+            logger.info("Backend native Keras tidak tersedia (%s); beralih ke NumPy MobileNetV2 runtime.", err_msg[:120])
+            self._keras = None
+            self._backend_name = "numpy"
+            self.tensorflow_available = True
+            self.tensorflow_version = "Keras MobileNetV2 (NumPy Runtime)"
+            return True
 
     def load_model(self) -> bool:
         """Memuat runtime Keras dan model MobileNetV2 terlatih jika tersedia."""
@@ -199,7 +182,11 @@ class DentalMobileNetPredictor:
             return False
 
         try:
-            self._model = self._keras.models.load_model(str(resolved), compile=False)
+            if self._backend_name == "numpy" or self._keras is None:
+                self._model = MobileNetV2NumPyModel(resolved)
+                self._backend_name = "numpy"
+            else:
+                self._model = self._keras.models.load_model(str(resolved), compile=False)
             self.active_model_file = resolved
             self.load_error = None
             logger.info(
@@ -219,7 +206,7 @@ class DentalMobileNetPredictor:
     def _load_ood_validator(self) -> None:
         """Memuat indeks Deep-kNN MobileNetV2 untuk menolak gambar non-gigi (OOD)."""
         self._ood_embeddings = None
-        if not self.ood_index_path.exists() or self._keras is None:
+        if not self.ood_index_path.exists():
             return
         try:
             npz = np.load(str(self.ood_index_path))
@@ -227,12 +214,22 @@ class DentalMobileNetPredictor:
             self._ood_threshold = float(npz["threshold"][0])
             self._ood_top_k = int(npz["top_k"][0])
             if self._ood_extractor is None:
-                self._ood_extractor = self._keras.applications.MobileNetV2(
-                    input_shape=(224, 224, 3),
-                    include_top=False,
-                    pooling="avg",
-                    weights="imagenet",
-                )
+                if self._backend_name == "numpy" or self._keras is None:
+                    local_h5 = self.model_path.parent / "mobilenetv2_imagenet_notop.h5"
+                    cache_h5 = Path.home() / ".keras" / "models" / "mobilenet_v2_weights_tf_dim_ordering_tf_kernels_1.0_224_no_top.h5"
+                    h5_file = local_h5 if local_h5.exists() else (cache_h5 if cache_h5.exists() else None)
+                    if h5_file is not None and isinstance(self._model, MobileNetV2NumPyModel) and self._model.backbone_cfg:
+                        self._ood_extractor = MobileNetV2ImageNetExtractorNumPy(self._model.backbone_cfg, h5_file)
+                else:
+                    self._ood_extractor = self._keras.applications.MobileNetV2(
+                        input_shape=(224, 224, 3),
+                        include_top=False,
+                        pooling="avg",
+                        weights="imagenet",
+                    )
+            if self._ood_extractor is None:
+                self._ood_embeddings = None
+                return
             logger.info(
                 "Validator citra gigi (Deep-kNN OOD) aktif: %d referensi, threshold=%.4f",
                 len(self._ood_embeddings),
@@ -298,9 +295,15 @@ class DentalMobileNetPredictor:
     def _compute_gradcam_heatmap(self, batch_tensor: np.ndarray, target_class_idx: int) -> Optional[np.ndarray]:
         """
         Menghasilkan peta aktivasi Grad-CAM asli dari layer konvolusi terakhir MobileNetV2.
-        Mendukung baik backend TensorFlow maupun backend PyTorch di Keras 3.
+        Mendukung NumPy analitik eksak, backend TensorFlow, maupun backend PyTorch di Keras 3.
         """
-        if self._model is None or self._keras is None:
+        if self._model is None:
+            return None
+
+        if isinstance(self._model, MobileNetV2NumPyModel):
+            return self._model.compute_gradcam(batch_tensor, target_class_idx)
+
+        if self._keras is None:
             return None
 
         keras = self._keras

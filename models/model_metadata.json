@@ -2,7 +2,7 @@
   "architecture": "MobileNetV2 (Transfer Learning + Fine-Tuning)",
   "version": "mobilenetv2-20261209-1622",
   "trained_at": "2026-12-09 16:22:29",
-  "preferred_backend": "torch",
+  "preferred_backend": "numpy",
   "img_size": [
     224,
     224
